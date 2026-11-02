@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Gathering | Evelyn Pearl Tea Co.</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header"><h1 data-edit="title">Book Your Gathering | Evelyn Pearl Tea Co.</h1></header>
+    <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="services.html">Services</a>
+        <a href="book.html" aria-current="page">Contact</a>
+        <a class="login" href="portal.html">Log In</a>
+    </nav>
+    <main>
+        <section class="panel">
+            <h2 class="page-title" style="text-align:center;color:var(--ink);font-size:1.4rem" data-edit="book-title">Request an Event Consultation</h2>
+            <form id="booking-form" class="booking-form">
+                <label>User Name <input name="name" required></label>
+                <label>Phone Number <input name="phone" type="tel"></label>
+                <label>Email <input name="email" type="email" required></label>
+                <label>Budget Range
+                    <select name="budget">
+                        <option>Under $500</option>
+                        <option>$500 - $1,000</option>
+                        <option>$1,000 - $2,500</option>
+                        <option>$2,500+</option>
+                    </select>
+                </label>
+                <label>Location within Indianapolis <input name="location"></label>
+                <label>Do's and Don'ts <textarea name="dos" rows="2"></textarea></label>
+                <label>Allergies <textarea name="allergies" rows="2"></textarea></label>
+                <label>Special Notes <textarea name="notes" rows="2"></textarea></label>
+                <div class="full"><button class="cta" type="submit">Submit Request</button></div>
+                <p class="form-status full" id="form-status" role="status"></p>
+            </form>
+            <img class="art birds-left" src="assets/birds.png" alt="">
+            <img class="art teacup" style="width:130px;right:auto;left:46%" src="assets/teacup.png" alt="">
+        </section>
+    </main>
+    <footer class="site-footer" data-shared>
+        <span><span data-edit="footer-text">Based in Indianapolis, Indiana.</span> <a href="book.html">[Contact Us]</a></span>
+        <span class="social"><a href="#" aria-label="Instagram">IG</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Pinterest">P</a><a href="#" aria-label="Twitter">t</a></span>
+    </footer>
+    <script src="site.js"></script>
+</body>
+</html>

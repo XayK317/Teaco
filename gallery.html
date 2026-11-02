@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery | Evelyn Pearl Tea Co.</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header"><h1 data-edit="title">Gallery | Evelyn Pearl Tea Co.</h1></header>
+    <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html" aria-current="page">Gallery</a>
+        <a href="services.html">Services</a>
+        <a href="book.html">Contact</a>
+        <a class="login" href="portal.html">Log In</a>
+    </nav>
+    <main>
+        <section class="panel gallery-panel">
+            <div class="gallery-tools">
+                <div class="scope-tabs" role="tablist">
+                    <button type="button" class="scope active" id="scope-global" data-scope="global">Global gallery</button>
+                    <button type="button" class="scope" id="scope-personal" data-scope="personal"><span class="lock" aria-hidden="true">🔒</span> My gallery</button>
+                </div>
+                <label>Year <select id="filter-year"><option value="">All years</option></select></label>
+                <label>Month
+                    <select id="filter-month">
+                        <option value="">All months</option>
+                        <option value="0">January</option><option value="1">February</option><option value="2">March</option>
+                        <option value="3">April</option><option value="4">May</option><option value="5">June</option>
+                        <option value="6">July</option><option value="7">August</option><option value="8">September</option>
+                        <option value="9">October</option><option value="10">November</option><option value="11">December</option>
+                    </select>
+                </label>
+                <button type="button" class="mini" id="filter-clear">Clear</button>
+                <a class="mini-link" id="upload-link" href="portal.html">+ Upload</a>
+            </div>
+            <p class="form-status err" id="gallery-msg" role="status"></p>
+            <div class="gallery" id="gallery-grid">
+                <figure data-scope="global" data-date="2025-03-15"><img data-img="g1" src="assets/g1.png" alt="Tiered tea stand"></figure>
+                <figure data-scope="global" data-date="2025-06-21"><img data-img="g2" src="assets/g2.png" alt="Silver teapot"></figure>
+                <figure data-scope="global" data-date="2025-09-06"><img data-img="g3" src="assets/g3.png" alt="Garden table"></figure>
+                <figure data-scope="global" data-date="2026-01-18"><img data-img="g4" src="assets/g4.png" alt="Vintage settee"></figure>
+                <figure class="wide" data-scope="global" data-date="2026-04-12"><img data-img="g5" src="assets/g5.png" alt="Teacups on lace"></figure>
+                <figure data-scope="global" data-date="2025-09-07"><img data-img="g6" src="assets/g3.png" alt="Floral table setting" style="object-position:left"></figure>
+                <figure class="tall" data-scope="global" data-date="2025-03-16"><img data-img="g7" src="assets/g1.png" alt="Pastries" style="object-position:center"></figure>
+                <figure data-scope="global" data-date="2026-04-13"><img data-img="g8" src="assets/g2.png" alt="Teapot detail" style="object-position:right"></figure>
+                <figure data-scope="global" data-date="2026-01-19"><img data-img="g9" src="assets/g4.png" alt="Settee detail" style="object-position:center"></figure>
+                <figure data-scope="global" data-date="2026-04-12"><img data-img="g10" src="assets/g5.png" alt="Tea cup" style="object-position:right top"></figure>
+                <figure data-scope="global" data-date="2025-09-06"><img data-img="g11" src="assets/g3.png" alt="Candles" style="object-position:center"></figure>
+            </div>
+            <p class="form-status" id="empty-msg" hidden>Nothing matches these filters.</p>
+        </section>
+
+        <section class="panel reviews" id="reviews">
+            <h2 class="page-title">Guest reviews</h2>
+            <form id="review-form" class="stack" hidden>
+                <label>Rating
+                    <select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+                </label>
+                <label>Your review <textarea name="text" rows="3" maxlength="600" required></textarea></label>
+                <button class="cta" type="submit">Post review</button>
+            </form>
+            <p id="review-login" hidden><a href="portal.html">Log in</a> to leave a review or share photos with the global gallery.</p>
+            <ul id="review-list" class="items"></ul>
+        </section>
+    </main>
+    <footer class="site-footer" data-shared>
+        <span><span data-edit="footer-text">Based in Indianapolis, Indiana.</span> <a href="book.html">[Contact Us]</a></span>
+        <span class="social"><a href="#" aria-label="Instagram">IG</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Pinterest">P</a><a href="#" aria-label="Twitter">t</a></span>
+    </footer>
+    <script src="store.js"></script>
+    <script src="site.js"></script>
+    <script src="gallery.js"></script>
+</body>
+</html>

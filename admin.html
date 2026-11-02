@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | Evelyn Pearl Tea Co.</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <main class="admin-shell">
+        <a class="back-link" href="index.html">Back to Evelyn Pearl Tea Co.</a>
+        <section class="auth-panel" id="auth-panel">
+            <h1>Admin Portal</h1>
+            <p class="demo-warning"><strong>Local demo only.</strong> The account and content are saved in this browser. This is not secure authentication and changes do not publish to other devices.</p>
+
+            <form id="setup-form" hidden>
+                <h2>Create this browser's admin account</h2>
+                <label>Email <input name="email" type="email" autocomplete="email" required></label>
+                <label>Password <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+                <label>Confirm password <input name="confirm" type="password" autocomplete="new-password" minlength="12" required></label>
+                <button type="submit">Create admin account</button>
+                <p class="form-message" id="setup-message" role="alert" hidden></p>
+            </form>
+
+            <form id="login-form" hidden>
+                <h2>Admin login</h2>
+                <label>Email <input name="email" type="email" autocomplete="username" required></label>
+                <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+                <button type="submit">Log in</button>
+                <p class="form-message" id="login-message" role="alert" hidden></p>
+            </form>
+        </section>
+
+        <section class="editor-shell" id="editor-shell" hidden>
+            <header class="editor-header">
+                <div>
+                    <h1>Content editor</h1>
+                    <p>Changes are saved only in this browser.</p>
+                </div>
+                <button class="secondary-button" id="logout-button" type="button">Log out</button>
+            </header>
+            <div class="page-picker">
+                <label for="page-select">Page to edit</label>
+                <select id="page-select">
+                    <option value="index.html">Home</option>
+                    <option value="about.html">About</option>
+                    <option value="gallery.html">Gallery</option>
+                    <option value="services.html">Services</option>
+                    <option value="book.html">Booking form</option>
+                </select>
+                <a id="open-page-link" href="index.html" target="_blank" rel="noopener noreferrer">Open page in a new tab</a>
+            </div>
+            <div class="editor-workspace">
+                <aside class="sidebar">
+                    <section aria-live="polite">
+                        <h2 id="selection-title">Edit the page</h2>
+                        <p id="selection-hint">Click any text in the preview to edit it in place. Click an image to replace it.</p>
+                        <div id="image-tools" hidden>
+                            <label>Replace image <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+                            <div class="drop-zone" id="drop-zone">Drop an image here</div>
+                            <label>Or image URL/path <input id="image-url" type="text" placeholder="assets/photo.jpg"></label>
+                            <button class="secondary-button" id="image-apply" type="button">Use URL</button>
+                            <button class="secondary-button" id="image-reset" type="button">Restore original</button>
+                            <p class="form-message" id="image-message" role="alert" hidden></p>
+                        </div>
+                    </section>
+                    <section>
+                        <h2>Booking requests</h2>
+                        <ul id="request-list" class="requests"></ul>
+                        <button class="secondary-button" id="clear-requests" type="button">Clear requests</button>
+                    </section>
+                    <section>
+                        <h2>Client queries</h2>
+                        <ul id="query-list" class="requests"></ul>
+                    </section>
+                    <section>
+                        <h2>Global gallery</h2>
+                        <ul id="global-list" class="requests"></ul>
+                    </section>
+                    <section>
+                        <h2>Admin account</h2>
+                        <button class="secondary-button" id="recreate-button" type="button">Recreate admin login</button>
+                        <button class="secondary-button" id="reset-content" type="button">Reset all content</button>
+                    </section>
+                </aside>
+                <iframe id="preview" title="Page preview"></iframe>
+            </div>
+        </section>
+    </main>
+    <script src="store.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
