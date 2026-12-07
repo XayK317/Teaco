@@ -71,3 +71,4 @@ Open `http://127.0.0.1:8765/`. Client account password hashing requires a secure
 - Client authentication and the personal gallery are browser-local features, not secure server-backed accounts or private cloud storage. Anyone with access to the browser's stored data can inspect or modify it.
 - Booking requests and queries are not emailed or sent to the business. Admin replies and gallery submissions are only visible in the same browser storage; the global gallery is not actually shared across visitors.
 - Admin content edits do not change the source files or publish changes to other visitors. The social links are placeholders.
+https://console.firebase.google.com/project/evelyn-pearl-tea-co/overview
