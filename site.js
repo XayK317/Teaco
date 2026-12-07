@@ -1,25 +1,48 @@
 (function () {
     var STORE = 'teaco.content';
 
-    function load() {
+    function loadDraft() {
         try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
     }
 
-    function apply() {
-        var saved = load();
+    var originals = new WeakMap();
+    document.querySelectorAll('[data-edit], [data-img]').forEach(function (el) {
+        originals.set(el, el.hasAttribute('data-img') ? el.getAttribute('src') : el.innerHTML);
+    });
+
+    function apply(saved) {
         var page = (location.pathname.split('/').pop() || 'index.html');
         document.querySelectorAll('[data-edit]').forEach(function (el) {
             var scope = el.closest('[data-shared]') ? 'shared' : page;
             var v = saved[scope] && saved[scope][el.dataset.edit];
             if (typeof v === 'string') el.textContent = v;
+            else if (originals.has(el)) el.innerHTML = originals.get(el);
         });
         document.querySelectorAll('[data-img]').forEach(function (el) {
             var scope = el.closest('[data-shared]') ? 'shared' : page;
             var v = saved[scope] && saved[scope][el.dataset.img];
             if (typeof v === 'string') el.src = v;
+            else if (originals.has(el)) el.setAttribute('src', originals.get(el));
         });
     }
-    apply();
+    var preview = false;
+    try { preview = window.parent !== window && /\/admin\.html$/.test(window.parent.location.pathname); } catch (e) { /* cross-origin frame */ }
+    if (preview) {
+        apply(loadDraft());
+    } else if (window.firebase && window.TEACO_FIREBASE) {
+        try {
+            if (!firebase.apps.length) firebase.initializeApp(window.TEACO_FIREBASE.config);
+            firebase.firestore().collection('siteContent').onSnapshot(function (snapshot) {
+                var published = {};
+                snapshot.forEach(function (doc) {
+                    var item = doc.data();
+                    if (typeof item.scope !== 'string' || typeof item.key !== 'string' || typeof item.value !== 'string') return;
+                    (published[item.scope] = published[item.scope] || {})[item.key] = item.value;
+                });
+                apply(published);
+            }, function (error) { console.error('Unable to load published content:', error); });
+        } catch (error) { console.error('Unable to initialize published content:', error); }
+    }
 
     try {
         var email = sessionStorage.getItem('teaco.client');
@@ -54,7 +77,7 @@
             localStorage.setItem('teaco.requests', JSON.stringify(list));
             form.reset();
             var s = document.getElementById('form-status');
-            s.textContent = 'Thank you! Your request has been received.';
+            s.textContent = 'Demo only: your request was saved in this browser and was not sent.';
         });
     }
 })();

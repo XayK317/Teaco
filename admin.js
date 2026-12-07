@@ -1,6 +1,6 @@
 (function () {
     var CONTENT = 'teaco.content', REQUESTS = 'teaco.requests';
-    var MAX_IMAGE = 1024 * 1024;
+    var MAX_IMAGE = 680 * 1024;
     var $ = function (id) { return document.getElementById(id); };
 
     function read(key, fallback) {
@@ -11,7 +11,17 @@
     function show(loggedIn) {
         $('auth-panel').hidden = !!loggedIn;
         $('editor-shell').hidden = !loggedIn;
-        if (loggedIn) { loadPreview(); renderRequests(); }
+        $('publish-button').disabled = true;
+        if (loggedIn) {
+            renderRequests();
+            prepareDraft().then(function () {
+                if (!auth.currentUser || auth.currentUser.uid !== settings.adminUid) return;
+                $('publish-button').disabled = false;
+                loadPreview();
+            }).catch(function () {
+                msg($('publish-message'), 'Could not load published content. Check your connection and reload before editing.');
+            });
+        }
     }
 
     var settings = window.TEACO_FIREBASE, auth = null;
@@ -72,8 +82,9 @@
     });
 
     $('reset-content').addEventListener('click', function () {
-        if (!confirm('Discard all saved edits?')) return;
-        localStorage.removeItem(CONTENT);
+        if (!confirm('Restore the original content in your draft? Publish to apply this to the website.')) return;
+        localStorage.setItem(CONTENT, JSON.stringify({}));
+        msg($('publish-message'), 'Original content restored in draft. Publish to apply it.', true);
         loadPreview();
     });
 
@@ -81,17 +92,63 @@
     var preview = $('preview');
     var selectedImg = null;
 
+    function prepareDraft() {
+        if (localStorage.getItem(CONTENT) !== null) return Promise.resolve();
+        return firebase.firestore().collection('siteContent').get({ source: 'server' }).then(function (snapshot) {
+            var draft = {};
+            snapshot.forEach(function (doc) {
+                var item = doc.data();
+                if (typeof item.scope !== 'string' || typeof item.key !== 'string' || typeof item.value !== 'string') return;
+                (draft[item.scope] = draft[item.scope] || {})[item.key] = item.value;
+            });
+            localStorage.setItem(CONTENT, JSON.stringify(draft));
+        });
+    }
+
+    $('publish-button').addEventListener('click', function () {
+        if (!auth || !auth.currentUser || auth.currentUser.uid !== settings.adminUid) return;
+        if (!confirm('Are you sure you want to publish your saved edits across the website?')) return;
+        var button = $('publish-button'), draft = read(CONTENT, {}), entries = {};
+        try {
+            Object.keys(draft).forEach(function (scope) {
+                Object.keys(draft[scope]).forEach(function (key) {
+                    var value = draft[scope][key];
+                    if (typeof value !== 'string') throw new Error('Invalid draft content.');
+                    if (new TextEncoder().encode(value).length > 950000) throw new Error('An edited item is too large to publish. Use a smaller image.');
+                    entries[encodeURIComponent(scope) + '|' + encodeURIComponent(key)] = { scope: scope, key: key, value: value };
+                });
+            });
+        } catch (error) { return msg($('publish-message'), error.message); }
+        button.disabled = true;
+        msg($('publish-message'), 'Publishing...');
+        var collection = firebase.firestore().collection('siteContent');
+        collection.get({ source: 'server' }).then(function (snapshot) {
+            var batch = firebase.firestore().batch(), operations = 0;
+            snapshot.forEach(function (doc) {
+                if (!Object.prototype.hasOwnProperty.call(entries, doc.id)) { batch.delete(doc.ref); operations++; }
+            });
+            Object.keys(entries).forEach(function (id) { batch.set(collection.doc(id), entries[id]); operations++; });
+            if (operations > 500) throw new Error('Too many edits to publish at once.');
+            return operations ? batch.commit() : Promise.resolve();
+        }).then(function () {
+            msg($('publish-message'), 'Changes published to the website.', true);
+        }).catch(function (error) {
+            msg($('publish-message'), error.message || 'Publishing failed. Check your connection and try again.');
+        }).finally(function () { button.disabled = !auth.currentUser || auth.currentUser.uid !== settings.adminUid; });
+    });
+
     function scopeOf(el, page) { return el.closest('[data-shared]') ? 'shared' : page; }
     function save(scope, key, value) {
         var all = read(CONTENT, {});
         (all[scope] = all[scope] || {})[key] = value;
-        try { localStorage.setItem(CONTENT, JSON.stringify(all)); }
-        catch (err) { msg($('image-message'), 'Storage is full; use a smaller image.'); }
+        try { localStorage.setItem(CONTENT, JSON.stringify(all)); msg($('publish-message'), 'Draft saved in this browser. Publish to share your changes.', true); return true; }
+        catch (err) { msg($('publish-message'), 'Draft storage is full; use a smaller image.'); return false; }
     }
     function unsave(scope, key) {
         var all = read(CONTENT, {});
         if (all[scope]) delete all[scope][key];
         localStorage.setItem(CONTENT, JSON.stringify(all));
+        msg($('publish-message'), 'Draft saved in this browser. Publish to share your changes.', true);
     }
 
     function loadPreview() {
@@ -129,14 +186,14 @@
     function setImage(src) {
         if (!selectedImg) return;
         selectedImg.src = src;
-        save(scopeOf(selectedImg, $('page-select').value), selectedImg.dataset.img, src);
+        return save(scopeOf(selectedImg, $('page-select').value), selectedImg.dataset.img, src);
     }
     function fromFile(file) {
         if (!file) return;
         if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) return msg($('image-message'), 'Use a PNG, JPEG, WebP or GIF image.');
-        if (file.size > MAX_IMAGE) return msg($('image-message'), 'Image must be under 1 MB.');
+        if (file.size > MAX_IMAGE) return msg($('image-message'), 'Image must be at most 680 KB.');
         var r = new FileReader();
-        r.onload = function () { setImage(r.result); msg($('image-message'), 'Image saved.', true); };
+        r.onload = function () { if (setImage(r.result)) msg($('image-message'), 'Image saved to draft.', true); };
         r.readAsDataURL(file);
     }
     $('image-file').addEventListener('change', function (e) { fromFile(e.target.files[0]); e.target.value = ''; });
@@ -147,8 +204,7 @@
     $('image-apply').addEventListener('click', function () {
         var v = $('image-url').value.trim();
         if (!/^(https?:\/\/|assets\/|\.\/)[^\s"'<>]+$/i.test(v)) return msg($('image-message'), 'Enter an http(s) URL or a relative assets/ path.');
-        setImage(v);
-        msg($('image-message'), 'Image saved.', true);
+        if (setImage(v)) msg($('image-message'), 'Image saved to draft.', true);
     });
     $('image-reset').addEventListener('click', function () {
         if (!selectedImg) return;

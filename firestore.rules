@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /siteContent/{item} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == 'Q1RezCTXfEXYFvce84JHtxYJ6P33'
+        && request.resource.data.keys().hasOnly(['scope', 'key', 'value'])
+        && request.resource.data.keys().hasAll(['scope', 'key', 'value'])
+        && request.resource.data.scope in ['shared', 'index.html', 'about.html', 'gallery.html', 'services.html', 'book.html']
+        && request.resource.data.key is string
+        && request.resource.data.key.size() <= 150
+        && request.resource.data.value is string
+        && request.resource.data.value.size() <= 950000;
+      allow delete: if request.auth != null && request.auth.uid == 'Q1RezCTXfEXYFvce84JHtxYJ6P33';
+    }
+  }
+}

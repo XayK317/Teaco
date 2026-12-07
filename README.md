@@ -42,8 +42,9 @@ Open `http://127.0.0.1:8765/`. Client account password hashing requires a secure
 
 ### Contact / Booking (`book.html`)
 
+- **Not yet functional for real submissions:** the form is a demonstration for final submission purposes. It does not send requests to the business or email.
 - Collects a name, email, optional phone number, budget range, Indianapolis location, preferences, allergies, and special notes.
-- Saves the request in the current browser and displays a confirmation.
+- Saves a demonstration request in the current browser and displays its local-only status.
 - Makes locally saved requests available in the admin editor. The current admin list does not display the submitted do's and don'ts field.
 
 ### Client Portal (`portal.html`)
@@ -60,15 +61,15 @@ Open `http://127.0.0.1:8765/`. Client account password hashing requires a secure
 - Signs in with Firebase Authentication email and password, provides password reset, and signs out. The configured Firebase user UID must match the one in `firebase-config.js`.
 - Opens directly at `admin.html`, or from a public page by pressing Ctrl+A followed by Ctrl+D while holding Ctrl.
 - Previews the home, about, gallery, services, and booking pages. Text marked for editing can be changed in place; shared footer text is applied across supported pages.
-- Replaces marked images with a PNG, JPEG, WebP, or GIF file up to 1 MB, or an HTTP(S) URL or supported relative path. Individual images can be restored.
-- Resets all locally saved content edits.
+- Replaces marked images with a PNG, JPEG, WebP, or GIF file up to 680 KB, or an HTTP(S) URL or supported relative path. Individual images can be restored in the draft.
+- Saves edits as a browser-local draft. **Publish changes** asks for confirmation, then writes the draft to Firestore for all visitors. Restoring original content also requires publishing.
 - Lists and clears local booking requests, lists client queries and saves replies, and removes local global gallery submissions. Removing an upload removes it from all gallery selections.
 
 ## Storage and limitations
 
-- Firebase is currently used only for admin authentication. Create or manage the admin user in Firebase Authentication and set its UID in `firebase-config.js`. The UID check is enforced by client-side code; it is not a substitute for server-side authorization or Firebase security rules for protected data.
-- Client accounts, booking requests, queries, replies, reviews, and edited page content use browser local storage. Client sessions use session storage; uploaded media uses IndexedDB. These records are tied to the browser and site origin, are not synchronized between devices, and may be lost when browser data is cleared.
+- Firebase Authentication handles admin sign-in and Firestore stores published website content. Create or manage the admin user in Firebase Authentication and set its UID in both `firebase-config.js` and `firestore.rules`. Deploy the rules to Firestore whenever they change; the rules allow public content reads and restrict writes to that admin UID.
+- Draft edits, client accounts, booking requests, queries, replies, and reviews use browser local storage. Client sessions use session storage; uploaded client media uses IndexedDB. These records are tied to the browser and site origin, are not synchronized between devices, and may be lost when browser data is cleared. A draft can overwrite a newer publication from another browser, so coordinate editing across devices.
 - Client authentication and the personal gallery are browser-local features, not secure server-backed accounts or private cloud storage. Anyone with access to the browser's stored data can inspect or modify it.
 - Booking requests and queries are not emailed or sent to the business. Admin replies and gallery submissions are only visible in the same browser storage; the global gallery is not actually shared across visitors.
-- Admin content edits do not change the source files or publish changes to other visitors. The social links are placeholders.
+- Publishing content does not change the source files or deploy website code. The site's pages must be hosted with these Firebase-enabled scripts for visitors to see published edits. The social links are placeholders.
 https://console.firebase.google.com/project/evelyn-pearl-tea-co/overview

@@ -11,7 +11,7 @@
         <a class="back-link" href="index.html">Back to Evelyn Pearl Tea Co.</a>
         <section class="auth-panel" id="auth-panel">
             <h1>Admin Portal</h1>
-            <p class="demo-warning">Admin sign-in uses Firebase Authentication. Page edits, requests, and client data remain in this browser and are not published or shared.</p>
+            <p class="demo-warning">Admin sign-in uses Firebase Authentication. Draft edits stay in this browser until published. Requests and client data remain local.</p>
             <p id="admin-setup" hidden>Create your admin account in <a href="https://console.firebase.google.com/project/evelyn-pearl-tea-co/authentication/users" target="_blank" rel="noopener noreferrer">Firebase Authentication</a>, then add its User UID to firebase-config.js.</p>
 
             <form id="login-form">
@@ -28,10 +28,14 @@
             <header class="editor-header">
                 <div>
                     <h1>Content editor</h1>
-                    <p>Changes are saved only in this browser.</p>
+                    <p>Draft changes are saved in this browser until you publish them.</p>
                 </div>
-                <button class="secondary-button" id="logout-button" type="button">Log out</button>
+                <div>
+                    <button id="publish-button" type="button" disabled>Publish changes</button>
+                    <button class="secondary-button" id="logout-button" type="button">Log out</button>
+                </div>
             </header>
+            <p class="form-message" id="publish-message" role="status" hidden></p>
             <div class="page-picker">
                 <label for="page-select">Page to edit</label>
                 <select id="page-select">
@@ -72,7 +76,7 @@
                     </section>
                     <section>
                         <h2>Admin account</h2>
-                        <button class="secondary-button" id="reset-content" type="button">Reset all content</button>
+                        <button class="secondary-button" id="reset-content" type="button">Restore original content in draft</button>
                     </section>
                 </aside>
                 <iframe id="preview" title="Page preview"></iframe>
@@ -81,6 +85,7 @@
     </main>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
     <script src="store.js"></script>
     <script src="admin.js"></script>
