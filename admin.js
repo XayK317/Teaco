@@ -1,77 +1,74 @@
 (function () {
-    var ACCOUNT = 'teaco.admin', SESSION = 'teaco.session', CONTENT = 'teaco.content', REQUESTS = 'teaco.requests';
+    var CONTENT = 'teaco.content', REQUESTS = 'teaco.requests';
     var MAX_IMAGE = 1024 * 1024;
     var $ = function (id) { return document.getElementById(id); };
-    var enc = new TextEncoder();
 
     function read(key, fallback) {
         try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
     }
-    function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
-    function hash(password, saltHex) {
-        var salt = new Uint8Array(saltHex.match(/../g).map(function (h) { return parseInt(h, 16); }));
-        return crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits'])
-            .then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' }, k, 256); })
-            .then(hex);
-    }
     function msg(el, text, ok) { el.textContent = text; el.hidden = !text; el.classList.toggle('ok', !!ok); }
 
-    function show() {
-        var account = read(ACCOUNT, null);
-        var loggedIn = sessionStorage.getItem(SESSION) === '1' && account;
+    function show(loggedIn) {
         $('auth-panel').hidden = !!loggedIn;
         $('editor-shell').hidden = !loggedIn;
-        $('setup-form').hidden = !!account;
-        $('login-form').hidden = !account;
         if (loggedIn) { loadPreview(); renderRequests(); }
     }
 
-    if (!window.crypto || !crypto.subtle) {
-        document.body.insertAdjacentHTML('afterbegin', '<p class="form-message">Serve this folder over http://localhost to use the admin portal.</p>');
+    var settings = window.TEACO_FIREBASE, auth = null;
+    if (settings && settings.config.apiKey && settings.config.appId && settings.adminUid && window.firebase) {
+        try {
+            firebase.initializeApp(settings.config);
+            auth = firebase.auth();
+            auth.onAuthStateChanged(function (user) {
+                if (user && user.uid !== settings.adminUid) {
+                    show(false);
+                    auth.signOut();
+                    msg($('login-message'), 'This account is not authorized as an admin.');
+                    return;
+                }
+                show(!!user);
+            });
+        } catch (error) {
+            msg($('login-message'), 'Firebase could not be initialized. Check the project configuration.');
+        }
+    } else {
+        if (settings && settings.config.apiKey && settings.config.appId && !settings.adminUid) {
+            $('admin-setup').hidden = false;
+            msg($('login-message'), 'Create an admin account and configure its User UID before signing in.');
+        } else {
+            msg($('login-message'), 'Firebase is not configured or could not load. Check firebase-config.js and your connection.');
+        }
     }
-
-    $('setup-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var f = e.target, m = $('setup-message');
-        if (f.password.value !== f.confirm.value) return msg(m, 'Passwords do not match.');
-        if (f.password.value.length < 12) return msg(m, 'Password must be at least 12 characters.');
-        var salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-        hash(f.password.value, salt).then(function (h) {
-            localStorage.setItem(ACCOUNT, JSON.stringify({ email: f.email.value.trim().toLowerCase(), salt: salt, hash: h }));
-            sessionStorage.setItem(SESSION, '1');
-            f.reset();
-            show();
-        });
-    });
 
     $('login-form').addEventListener('submit', function (e) {
         e.preventDefault();
-        var f = e.target, a = read(ACCOUNT, null);
-        hash(f.password.value, a.salt).then(function (h) {
-            if (h === a.hash && f.email.value.trim().toLowerCase() === a.email) {
-                sessionStorage.setItem(SESSION, '1');
-                f.reset();
-                msg($('login-message'), '');
-                show();
-            } else {
-                msg($('login-message'), 'Incorrect email or password.');
-            }
-        });
+        if (!auth) return;
+        var f = e.target;
+        msg($('login-message'), '');
+        auth.signInWithEmailAndPassword(f.email.value.trim(), f.password.value)
+            .then(function () { f.reset(); })
+            .catch(function (error) {
+                var messages = {
+                    'auth/invalid-credential': 'Incorrect email or password. Try again or select Reset password.',
+                    'auth/wrong-password': 'Incorrect email or password. Try again or select Reset password.',
+                    'auth/user-not-found': 'Incorrect email or password. Try again or select Reset password.',
+                    'auth/user-disabled': 'This Firebase account is disabled. Check Firebase Authentication.',
+                    'auth/too-many-requests': 'Too many attempts. Wait and try again or reset your password.',
+                    'auth/network-request-failed': 'Unable to connect to Firebase. Check your internet connection.'
+                };
+                msg($('login-message'), messages[error.code] || 'Unable to sign in (' + (error.code || 'unknown error') + ').');
+            });
     });
 
-    $('logout-button').addEventListener('click', function () { sessionStorage.removeItem(SESSION); show(); });
+    $('logout-button').addEventListener('click', function () { if (auth) auth.signOut(); });
 
-    $('recreate-button').addEventListener('click', function () {
-        if (!confirm('Delete the current admin login and create a new one? Page content is kept.')) return;
-        var a = read(ACCOUNT, null);
-        var pw = prompt('Enter the current admin password to continue:');
-        if (!pw) return;
-        hash(pw, a.salt).then(function (h) {
-            if (h !== a.hash) return alert('Incorrect password.');
-            localStorage.removeItem(ACCOUNT);
-            sessionStorage.removeItem(SESSION);
-            show();
-        });
+    $('reset-password').addEventListener('click', function () {
+        if (!auth) return;
+        var email = $('login-form').email.value.trim();
+        if (!email) return msg($('login-message'), 'Enter your email address first.');
+        auth.sendPasswordResetEmail(email).then(function () {
+            msg($('login-message'), 'If the account exists, a password reset email has been sent.', true);
+        }).catch(function () { msg($('login-message'), 'Unable to send a password reset email. Check your Firebase settings.'); });
     });
 
     $('reset-content').addEventListener('click', function () {
@@ -218,5 +215,5 @@
         if (confirm('Delete all booking requests?')) { localStorage.removeItem(REQUESTS); renderRequests(); }
     });
 
-    show();
+    show(false);
 })();

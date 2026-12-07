@@ -11,22 +11,15 @@
         <a class="back-link" href="index.html">Back to Evelyn Pearl Tea Co.</a>
         <section class="auth-panel" id="auth-panel">
             <h1>Admin Portal</h1>
-            <p class="demo-warning"><strong>Local demo only.</strong> The account and content are saved in this browser. This is not secure authentication and changes do not publish to other devices.</p>
+            <p class="demo-warning">Admin sign-in uses Firebase Authentication. Page edits, requests, and client data remain in this browser and are not published or shared.</p>
+            <p id="admin-setup" hidden>Create your admin account in <a href="https://console.firebase.google.com/project/evelyn-pearl-tea-co/authentication/users" target="_blank" rel="noopener noreferrer">Firebase Authentication</a>, then add its User UID to firebase-config.js.</p>
 
-            <form id="setup-form" hidden>
-                <h2>Create this browser's admin account</h2>
-                <label>Email <input name="email" type="email" autocomplete="email" required></label>
-                <label>Password <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
-                <label>Confirm password <input name="confirm" type="password" autocomplete="new-password" minlength="12" required></label>
-                <button type="submit">Create admin account</button>
-                <p class="form-message" id="setup-message" role="alert" hidden></p>
-            </form>
-
-            <form id="login-form" hidden>
+            <form id="login-form">
                 <h2>Admin login</h2>
                 <label>Email <input name="email" type="email" autocomplete="username" required></label>
                 <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
                 <button type="submit">Log in</button>
+                <button class="secondary-button" id="reset-password" type="button">Reset password</button>
                 <p class="form-message" id="login-message" role="alert" hidden></p>
             </form>
         </section>
@@ -79,7 +72,6 @@
                     </section>
                     <section>
                         <h2>Admin account</h2>
-                        <button class="secondary-button" id="recreate-button" type="button">Recreate admin login</button>
                         <button class="secondary-button" id="reset-content" type="button">Reset all content</button>
                     </section>
                 </aside>
@@ -87,6 +79,9 @@
             </div>
         </section>
     </main>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="store.js"></script>
     <script src="admin.js"></script>
 </body>

@@ -43,9 +43,7 @@
         });
     });
 
-    // Signing in plays the willow-tree reveal on the home page.
     function enter() {
-        sessionStorage.setItem('teaco.intro', '1');
         location.href = 'index.html';
     }
 
